@@ -39,10 +39,10 @@
                 <div class="about-info-left">
                     <div class="about-info-title">Introduce</div>
                     <div class="introduce-desc">
-                        AI 应用开发者，4 年嵌入式软件工程经验，在轨道交通、军工设备领域完成 10+ 项目从 0 到 1 量产交付。<br><br>
-                        专注 AI Agent 系统开发，具备大模型部署（Ollama/vLLM/CUDA）、RAG 知识库构建（FAISS + BM25 混合检索）、Agent 框架开发（Hermes Agent/CrewAI/LangChain）、MCP 协议扩展的全链路工程化能力。<br><br>
-                        精通 C/C++ 和 Python，掌握 STM32/HC32/RK3588 等 MCU/MPU 平台开发，具备 Android 系统底层、逆向分析（OLLVM 代码混淆）、Web 自动化（Camoufox/Playwright）等复合技术能力。<br><br>
-                        具备 "嵌入式 + AI + 系统底层" 的独特技术栈，善于将传统嵌入式经验与 AI 技术结合，解决实际工程问题。
+                        嵌入式软件工程师，近 5 年开发经验，经历轨道交通、军用手持终端、车载 ETC 三条产品线，多个项目从 0 到 1 量产交付。<br><br>
+                        业余持续学习 AI 应用开发：大模型部署（Ollama/vLLM/CUDA）、RAG 知识库构建（FAISS + BM25 混合检索）、Agent 框架（Hermes Agent/CrewAI/LangChain）、MCP 协议扩展，仍在探索积累阶段。<br><br>
+                        精通 C/C++ 和 Python，掌握 STM32/HC32/RK3588 等 MCU/MPU 平台开发，熟悉 UDS 诊断、VectorCAST/CANoe 车载测试流程，具备 Android 系统底层、逆向分析（OLLVM 代码混淆）等复合技术能力。<br><br>
+                        具备 "嵌入式 + 系统底层" 的扎实功底，业余尝试将嵌入式经验与 AI 技术结合，解决实际工程问题。
                     </div>
                 </div>
                 <div class="about-info-right">
@@ -80,7 +80,7 @@
                 <div class="list-00">
                     <div class="magical power-card-number">
                         <a>
-                            <div class="card-title">4</div>
+                            <div class="card-title">5</div>
                             <div class="card-text">Years Work</div>
                         </a>
                     </div>
@@ -92,8 +92,8 @@
                     </div>
                     <div class="magical power-card-number">
                         <a>
-                            <div class="card-title">8</div>
-                            <div class="card-text">Patents</div>
+                            <div class="card-title">3</div>
+                            <div class="card-text">Product Lines</div>
                         </a>
                     </div>
                     <div class="magical power-card-number">
@@ -140,20 +140,39 @@
         <div class="about-bottom">
             <div class="experience">
                 <div class="item">
-                    <div class="time">❖ 2025.07 ~ 2026.04</div>
+                    <div class="time">❖ 2026.07 ~ 至今</div>
+                    <div class="name">
+                        <div class="company">北京迈动云智科技有限公司</div>
+                        <div class="job">嵌入式软件工程师</div>
+                    </div>
+                    <div class="project-experience">
+                        <div class="item">
+                            <div class="desc">
+                                <ul>
+                                    <li>基于 VectorCAST（Keil ARMCC + Cortex-M0）搭建车载 ETC OBU Boot/App 双工程的诊断模块单元/集成测试环境，按 UDS/NRC 分支编写 DcmApp、BLE 管理、CAN Tamper 等单元用例，覆盖 Dcm/Dem/NvM/SecM/CMAC 与 CAN 应用层</li>
+                                    <li>负责台架长时回归的失败归因：按蓝牙、CAN 工况、DTC、交易四类现象定位系统性失败，推动用例模板统一</li>
+                                    <li>开发诊断日志解析上位机：按 0x4005 规范还原 2010 字节 Log Data，支持 5 类记录、透传帧切分与坏帧隔离，配 PySide6 界面单文件发布，现场人员无需命令行即可定位故障</li>
+                                    <li>开发测试用例转换工具：搭 Excel→JSON→CAPL 三段式转换链，以 JSON 为唯一中间表示，支持 DBC 加载与信号级通配，非法通配与缺失信号在转换阶段即定位到具体用例</li>
+                                    <li>为两套工具建 pytest 回归与逐字节比对基线，JSON↔CAPL 一致性检查设为改动门禁，保证工具输出与原有流程等价</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="time">❖ 2025.07 ~ 2026.06</div>
                     <div class="name">
                         <div class="company">北京疆泰科技有限公司</div>
                         <div class="job">嵌入式软件工程师</div>
                     </div>
                     <div class="project-experience">
                         <div class="item">
-                            <div class="title">军用手持终端 · 腕表数据采集系统</div>
                             <div class="desc">
                                 <ul>
-                                    <li>负责军用手持终端、腕表运动数据采集终端、手持机搜寻终端等项目的软件设计与开发</li>
-                                    <li>开发并优化无线通信模块：400M射频、星闪、北斗定位、WiFi等</li>
-                                    <li>实现腕表低功耗优化，降低设备功耗，延长续航时间</li>
-                                    <li>排查并修复系统稳定性问题：内存泄漏、崩溃等</li>
+                                    <li>负责军用手持终端、腕表运动数据采集终端、手持搜寻终端的嵌入式软件开发，兼顾无线通信、低功耗、应用功能与板级联调</li>
+                                    <li>搭建 HC32F460（CP）与 RK3588（AP）双端交叉编译环境，设计 AT 指令 + 数据帧传输协议，打通平板经星闪对腕表 OTA 升级与运动数据回传整链；协同调试 400M 射频、北斗定位与 WiFi 模块</li>
+                                    <li>按页面级、模块级分项定位关机/待机功耗偏高与定位倒计时页面漏电，优化 400M 低功耗模式与深度休眠/快启时序，整机待机时长显著提升</li>
+                                    <li>重做电量采样换算与电源管理（I2C/充电中断/VBUS 检测）；按 GJB 标准整改代码封装并通过军品审核；排查地图 UI 内存泄漏与崩溃，收敛交付前偶发故障</li>
                                 </ul>
                             </div>
                         </div>
@@ -167,23 +186,21 @@
                     </div>
                     <div class="project-experience">
                         <div class="item">
-                            <div class="title">地铁广播 PIS 系统 · 列车信息显示系统</div>
                             <div class="desc">
                                 <ul>
-                                    <li>负责国内外多条地铁线路的广播控制设备软件设计、研发与维护</li>
-                                    <li>负责 LCD 电视屏、地图屏、LED 屏的软件研发与运营维护</li>
-                                    <li>研发高兼容、易移植、稳定的静态 LIB 库（OTA升级、数据校验模块）</li>
-                                    <li>运用 Python 设计日志解析工具，提高故障排查效率</li>
+                                    <li>负责国内外多条地铁线路广播控制设备软件研发：按 TMS 协议推导播报内容，实现小交路/大站快车叠加播放规则与全/半自动指示灯状态机</li>
+                                    <li>负责 LCD、LED 显示终端研发：完成 LED 屏 FreeRTOS 移植与多类屏适配（6→8 编组、站点 ID 映射）；宋体阴码字模驱动与 bmp→bin 素材链；海外列车屏 Hi3798+QT 多线程</li>
+                                    <li>为 IAP 增加双备份、掉电保护与 CRC32 校验，基于 LWIP 实现网口远程更新与 OTA；封装升级、数据校验为可移植静态库在多条线路复用</li>
+                                    <li>运用 Python 开发日志解析工具与自研工装，提高故障排查效率</li>
                                 </ul>
                             </div>
                         </div>
                         <div class="item">
-                            <div class="title">座位预订显示系统 · LED 信息显示系统</div>
                             <div class="desc">
                                 <ul>
                                     <li>独立开发国外地铁座位预订显示系统，从 0 到 1 量产交付</li>
                                     <li>基于 LWIP 协议栈实现 LED 屏网络通信与 OTA 升级</li>
-                                    <li>基于 Hi3798 + QT/QML 开发视频播放与信息显示系统</li>
+                                    <li>基于 Hi3798 + QT/QML 开发视频播放与信息显示系统（视频流组播匹配、窗口调整、直播/录播切换）</li>
                                 </ul>
                             </div>
                         </div>
