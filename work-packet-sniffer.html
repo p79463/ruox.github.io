@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="color-scheme: dark;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruox - Packet Sniffer 后台采集</title>
+    <link rel="stylesheet" href="./css/style.min.css">
+    <link rel="stylesheet" href="./css/enhance.css">
+    <link rel="shortcut icon" href="./assets/public/favicon.svg"/>
+    <style>
+        /* ===== Detail Page Overrides — Cyan Accent ===== */
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            line-height: 1.7;
+        }
+
+        .detail-page {
+            max-width: 860px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── back link ── */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #5a9a9a;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 32px;
+            transition: color 0.25s;
+            cursor: pointer;
+        }
+        .back-link:hover { color: #4ad0c0; }
+        .back-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+        /* ── hero ── */
+        .detail-hero {
+            margin-bottom: 44px;
+        }
+        .detail-hero .project-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #f0f0f8;
+            margin: 0 0 4px;
+            line-height: 1.25;
+        }
+        .detail-hero .project-sub {
+            font-size: 15px;
+            color: #5aaaaa;
+            margin: 0 0 12px;
+            max-width: 680px;
+        }
+        .detail-hero .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .detail-hero .tags-row .tag {
+            background: rgba(74, 208, 192, 0.10);
+            border: 1px solid rgba(74, 208, 192, 0.20);
+            color: #4ad0c0;
+            padding: 3px 13px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .detail-hero .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .detail-hero .tech-stack .tech-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #80c8c0;
+            padding: 4px 13px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .detail-hero .tech-stack .tech-pill:hover {
+            border-color: rgba(74, 208, 192, 0.35);
+            background: rgba(74, 208, 192, 0.10);
+        }
+        .detail-hero .tech-stack .tech-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-actions .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(74, 208, 192, 0.25);
+            color: #80c8c0;
+            font-size: 13.5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .hero-actions .btn-ghost:hover {
+            border-color: #4ad0c0;
+            color: #fff;
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .hero-actions .btn-ghost svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* ── sections ── */
+        .detail-section {
+            margin-bottom: 44px;
+        }
+        .detail-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #d0e8e4;
+            margin: 0 0 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(74, 208, 192, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-section h2 .sec-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: rgba(74, 208, 192, 0.08);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        /* ── data cards ── */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 4px;
+        }
+        .data-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .data-card:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .data-card .num {
+            font-size: 26px;
+            font-weight: 700;
+            color: #4ad0c0;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+        .data-card .label {
+            font-size: 13.5px;
+            color: #90c8c0;
+            line-height: 1.5;
+        }
+
+        /* ── architecture diagram ── */
+        .arch-box {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.10);
+            border-radius: 12px;
+            padding: 32px 24px;
+            margin-top: 4px;
+        }
+        .arch-box .arch-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+        .arch-flow .node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 7px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #c0ddd8;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .arch-flow .node.highlight {
+            background: rgba(74, 208, 192, 0.12);
+            border-color: rgba(74, 208, 192, 0.30);
+            color: #4ad0c0;
+        }
+        .arch-flow .node.broadcast {
+            background: rgba(74, 208, 192, 0.08);
+            border-color: rgba(74, 208, 192, 0.18);
+        }
+        .arch-flow .arrow {
+            color: #4ad0c0;
+            font-size: 16px;
+            opacity: 0.5;
+        }
+        .arch-branches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .arch-branch {
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .arch-branch:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .arch-branch .branch-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .arch-branch .branch-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .arch-branch .branch-desc {
+            font-size: 11px;
+            color: #5a9a9a;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        /* ── responsibilities two-column ── */
+        .resp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .resp-col {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.07);
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .resp-col h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .resp-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .resp-col ul li {
+            position: relative;
+            padding: 8px 0 8px 20px;
+            font-size: 14px;
+            color: #c0ddd8;
+            line-height: 1.65;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .resp-col ul li:last-child { border-bottom: none; }
+        .resp-col ul li::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 16px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.5;
+        }
+        .resp-col ul li strong {
+            color: #60d0c8;
+            font-weight: 600;
+        }
+
+        /* ── tech grid ── */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .tech-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .tech-card:hover {
+            border-color: rgba(74, 208, 192, 0.30);
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .tech-card .icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .tech-card .name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .tech-card .desc {
+            font-size: 11.5px;
+            color: #5a9a9a;
+            margin-top: 2px;
+        }
+
+        /* ── outcome highlights ── */
+        .outcome-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 16px 18px;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .outcome-item:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .outcome-item .badge {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(74, 208, 192, 0.12);
+            color: #4ad0c0;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .outcome-item .text {
+            font-size: 14.5px;
+            color: #c0ddd8;
+            line-height: 1.6;
+        }
+        .outcome-item .text strong {
+            color: #4ad0c0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 720px) {
+            .data-grid { grid-template-columns: repeat(2, 1fr); }
+            .resp-grid { grid-template-columns: 1fr; }
+            .arch-branches { grid-template-columns: repeat(2, 1fr); }
+            .detail-hero .project-title { font-size: 27px; }
+        }
+        @media (max-width: 480px) {
+            .data-grid { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: repeat(2, 1fr); }
+            .arch-branches { grid-template-columns: 1fr; }
+            .arch-flow { gap: 5px; }
+            .arch-flow .node { padding: 6px 10px; font-size: 11.5px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="fireworks"></canvas>
+    <div class="head">
+        <div class="main">
+            <a href="./index.html" class="logo"><img src="./assets/public/logo_text.svg"></a>
+            <div class="menu">
+                <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+            </div>
+            <div class="menu" id="menu-expand">
+                <li class="magical btn skin" id="menu-expand-child"><i class="icon menu-icon"></i></li>
+            </div>
+            <div id="menu-panel">
+                <div class="menu-panel-content">
+                    <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                    <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                    <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                    <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+                </div>
+            </div>
+        </div>
+        <blockquote><img src="./assets/public/logo.svg"></blockquote>
+    </div>
+
+    <div class="detail-page">
+        <a href="./work.html" class="back-link">
+            <svg viewBox="0 0 16 16"><path d="M10.55 7.58332H1.16663V6.41665H10.55L7.75415 3.62082L8.5791 2.79587L12.1645 6.3813C12.5062 6.72299 12.5062 7.27701 12.1645 7.61873L8.5791 11.2042L7.75415 10.3792L10.55 7.58332Z"/></svg>
+            返回作品集
+        </a>
+
+        <div class="detail-hero">
+            <h1 class="project-title">Packet Sniffer <span class="accent">后台采集</span></h1>
+            <p class="project-sub">Xposed 模块，在后台直接调用目标应用的容器 RPC 接口抓取基金行情、净值、收益与持仓数据，全程不需要屏幕，也不需要模拟 UI 操作。</p>
+            <div class="tags-row">
+                <span class="tag">Android · Xposed</span>
+                <span class="tag">容器 RPC</span>
+                <span class="tag">无屏幕采集</span>
+                <span class="tag">组合穷举测试</span>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-pill"><span class="dot"></span>LSPosed</span>
+                <span class="tech-pill"><span class="dot"></span>Java</span>
+                <span class="tech-pill"><span class="dot"></span>Android 14</span>
+                <span class="tech-pill"><span class="dot"></span>Gradle</span>
+                <span class="tech-pill"><span class="dot"></span>JUnit</span>
+                <span class="tech-pill"><span class="dot"></span>RxJava</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🎯</span> 项目概述</h2>
+            <p class="lead">这是一款在 Android 后台静默运行的金融数据采集模块。目标应用的数据通过小程序页面的容器 RPC 取得，常规思路是模拟点击、翻页、解析控件，但这种做法速度慢、依赖界面，一次改版就全部失效。</p>
+            <p class="lead">项目选择直接调用容器提供的 RPC 接口——也就是页面脚本内部走的同一条路径。这样签名、会话与加解密全部由容器处理，模块只需要组装正确的请求参数。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📊</span> 项目数据</h2>
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="num">17 <small>页</small></div>
+                    <div class="label">交易全量<br>首页 + 15 页分页</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">208 <small>次</small></div>
+                    <div class="label">单次采集<br>成功请求数</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">8,192</div>
+                    <div class="label">开关组合<br>穷举覆盖</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">259</div>
+                    <div class="label">单元测试项<br>CollectModulesTest</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">13 <small>个</small></div>
+                    <div class="label">采集模块<br>9 个基金 + 4 个账户级</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">3 <small>阶段</small></div>
+                    <div class="label">执行依赖<br>阶段间有显式约束</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏗️</span> 系统架构</h2>
+            <p class="desc">目标应用的数据由小程序页面通过容器 RPC 取得。模块不模拟点击、不解析页面，而是直接调用容器提供的同一个 RPC 方法，签名、会话与加解密全部由容器处理。</p>
+            <div class="arch-box">
+                <div class="arch-title">容器 RPC 调用链路与采集调度</div>
+                <div class="arch-flow">
+                    <span class="node highlight">调度触发</span>
+                    <span class="arrow">→</span>
+                    <span class="node broadcast">模块编排<br><small>三阶段依赖</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">RPC 调用<br><small>容器代理</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">数据落盘<br><small>规范化存储</small></span>
+                </div>
+                <div class="arch-branches">
+                    <div class="arch-branch">
+                        <div class="branch-icon">📡</div>
+                        <div class="branch-name">请求模板</div>
+                        <div class="branch-desc">按基金与账户级别组装参数</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">📄</div>
+                        <div class="branch-name">分页游标</div>
+                        <div class="branch-desc">推进至交易全量 17 页</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🗂️</div>
+                        <div class="branch-name">模块开关</div>
+                        <div class="branch-desc">9 个基金 + 4 个账户级</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🛡️</div>
+                        <div class="branch-name">看门狗</div>
+                        <div class="branch-desc">进度停滞与超时保护</div>
+                    </div>
+                </div>
+            </div>
+            <p class="desc">由于不依赖屏幕状态，采集可以在后台或熄屏时发起请求。但这也带来新的问题：Android 12 之后后台进程可能被系统冻结，这部分边界在下方单独说明。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">⚡</span> 核心实现</h2>
+            <div class="resp-grid">
+                <div class="resp-card">
+                    <h3>🔍 采集原理</h3>
+                    <p class="resp-intro">传统 UI 自动化方案需要打开应用、翻页、解析控件，速度慢且极易因界面改版失效。直接调用容器 RPC 绕开了这一整层。</p>
+                    <ul>
+                        <li>模块 Hook 容器的 <code>RpcBridgeExtension.rpc(...)</code>，这正是页面脚本内部走的同一条路径</li>
+                        <li>签名、会话与加解密全部由容器完成，模块不需要自己实现协议细节</li>
+                        <li>不依赖屏幕与 UI 导航，后台或熄屏状态下仍可发起请求</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🧮 执行计划与组合测试</h3>
+                    <p class="resp-intro">采集模块分三阶段存在依赖关系，开关组合会互相影响。任何一种组合的遗漏都可能导致采集链路断裂。</p>
+                    <ul>
+                        <li>8192 种开关组合全部穷举测试，确保任何配置下执行计划都自洽</li>
+                        <li>开关解析支持 <code>none</code> 优先，空配置不会被误判为全开</li>
+                        <li>三阶段依赖有显式校验：例如只开第三阶段时，仍会正确探测所需的 productId</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>⏱️ 稳定性与可观测</h3>
+                    <p class="resp-intro">后台采集是一次长链路操作，任何一环停滞都会让整轮采集失败。项目用看门狗与进度记录来发现停滞。</p>
+                    <ul>
+                        <li>看门狗监控采集进度，长时间无推进会触发超时，而不是无限等待</li>
+                        <li>分页游标与幂等键配合，重复执行不会产生重复数据</li>
+                        <li>失败结果保留明确原因，便于区分协议错误、网络问题与权限问题</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🌡️ 后台执行的真实边界</h3>
+                    <p class="resp-intro">这一部分来自真机排查，结论只适用于当时的设备与系统版本，但对理解同类问题有参考价值。</p>
+                    <ul>
+                        <li>Android 12 之后，退到后台的进程会被系统冻结。实测中唤醒锁已获取，但线程大量停在内核冻结点 <code>do_freezer_trap</code>，采集线程拿不到 CPU</li>
+                        <li>判断依据是线程内核栈、前后台对照，以及请求是否真的发出——切回前台后同一轮采集可以继续跑完</li>
+                        <li>部分设备在解冻后仍会限制后台建连，需要单独验证，不能与进程冻结混为一谈</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🧰</span> 技术栈</h2>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="icon">🧩</div>
+                    <div class="name">Java</div>
+                    <div class="desc">模块主体实现</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🔗</div>
+                    <div class="name">LSPosed</div>
+                    <div class="desc">宿主进程注入</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">📡</div>
+                    <div class="name">RPC Hook</div>
+                    <div class="desc">容器方法直接调用</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">💾</div>
+                    <div class="name">存储</div>
+                    <div class="desc">规范化数据落盘</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🐕</div>
+                    <div class="name">看门狗</div>
+                    <div class="desc">进度与超时监控</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🧪</div>
+                    <div class="name">JUnit</div>
+                    <div class="desc">259 项单元测试</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏆</span> 项目成果</h2>
+            <div class="outcome-list">
+                <div class="outcome-item">
+                    <div class="badge">01</div>
+                    <div class="text">单次采集稳定获取 <strong>208 次成功请求</strong>，交易全量推进至 17 页分页</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">02</div>
+                    <div class="text"><strong>8,192 种开关组合</strong>穷举测试通过，任何配置下执行计划均自洽</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">03</div>
+                    <div class="text">完全脱离屏幕与 UI 操作，后台即可完成采集</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">★</div>
+                    <div class="text">对后台进程冻结、唤醒锁与设备网络策略做了真机对照排查，明确了可用边界</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📌</span> 沉淀与边界</h2>
+            <p class="lead">这个项目真正的难点不在「怎么拿到数据」，而在「怎么保证每次运行的计划都自洽」。13 个采集模块、三阶段依赖、多种开关组合，任何一个组合出错都会让采集静默失败，所以最终用 8192 种组合穷举来覆盖。</p>
+            <p class="lead">另一个收获是认识到后台执行不是「加个唤醒锁」这么简单。进程被系统冻结时，任何代码都不会执行，判断问题出在哪一层比修复本身更重要。</p>
+        </div>
+    </div>
+
+<div class="footer">
+        <div class="copyright">
+            <div>© 2026 Built by <a href="https://www.ruox.cc.cd" target="_blank">Ruox</a></div>
+            <span>|</span>
+            <div class="fillings">
+                <a href="./about.html">Ruox</a>
+            </div>
+            <span>|</span>
+            <div class="friends">
+                <a href="https://github.com/p79463" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="widget">
+        <div class="shape-light"></div>
+        <div class="shape-star">
+            <div class="rising-stars rising-stars-visible">
+                <div style="height:1px;width:1px"></div>
+                <div style="height:2px;width:2px"></div>
+                <div style="height:1px;width:1px"></div>
+            </div>
+        </div>
+        <div class="shape-earth"></div>
+    </div>
+</body>
+<script>
+    window.addEventListener("mousemove", function (e) {
+        document.querySelectorAll(".magical").forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            element.style.setProperty("--mouse-x", `${offsetX}px`);
+            element.style.setProperty("--mouse-y", `${offsetY}px`);
+        });
+    });
+</script>
+<script src="./js/main.min.js"></script>
+<script src='./js/anime.js'></script>
+<script src='./js/firework.js'></script>
+</html>

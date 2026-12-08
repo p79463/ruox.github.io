@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="color-scheme: dark;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruox - HookVip Studio 模块框架</title>
+    <link rel="stylesheet" href="./css/style.min.css">
+    <link rel="stylesheet" href="./css/enhance.css">
+    <link rel="shortcut icon" href="./assets/public/favicon.svg"/>
+    <style>
+        /* ===== Detail Page Overrides — Cyan Accent ===== */
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            line-height: 1.7;
+        }
+
+        .detail-page {
+            max-width: 860px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── back link ── */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #5a9a9a;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 32px;
+            transition: color 0.25s;
+            cursor: pointer;
+        }
+        .back-link:hover { color: #4ad0c0; }
+        .back-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+        /* ── hero ── */
+        .detail-hero {
+            margin-bottom: 44px;
+        }
+        .detail-hero .project-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #f0f0f8;
+            margin: 0 0 4px;
+            line-height: 1.25;
+        }
+        .detail-hero .project-sub {
+            font-size: 15px;
+            color: #5aaaaa;
+            margin: 0 0 12px;
+            max-width: 680px;
+        }
+        .detail-hero .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .detail-hero .tags-row .tag {
+            background: rgba(74, 208, 192, 0.10);
+            border: 1px solid rgba(74, 208, 192, 0.20);
+            color: #4ad0c0;
+            padding: 3px 13px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .detail-hero .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .detail-hero .tech-stack .tech-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #80c8c0;
+            padding: 4px 13px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .detail-hero .tech-stack .tech-pill:hover {
+            border-color: rgba(74, 208, 192, 0.35);
+            background: rgba(74, 208, 192, 0.10);
+        }
+        .detail-hero .tech-stack .tech-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-actions .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(74, 208, 192, 0.25);
+            color: #80c8c0;
+            font-size: 13.5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .hero-actions .btn-ghost:hover {
+            border-color: #4ad0c0;
+            color: #fff;
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .hero-actions .btn-ghost svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* ── sections ── */
+        .detail-section {
+            margin-bottom: 44px;
+        }
+        .detail-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #d0e8e4;
+            margin: 0 0 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(74, 208, 192, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-section h2 .sec-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: rgba(74, 208, 192, 0.08);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        /* ── data cards ── */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 4px;
+        }
+        .data-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .data-card:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .data-card .num {
+            font-size: 26px;
+            font-weight: 700;
+            color: #4ad0c0;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+        .data-card .label {
+            font-size: 13.5px;
+            color: #90c8c0;
+            line-height: 1.5;
+        }
+
+        /* ── architecture diagram ── */
+        .arch-box {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.10);
+            border-radius: 12px;
+            padding: 32px 24px;
+            margin-top: 4px;
+        }
+        .arch-box .arch-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+        .arch-flow .node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 7px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #c0ddd8;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .arch-flow .node.highlight {
+            background: rgba(74, 208, 192, 0.12);
+            border-color: rgba(74, 208, 192, 0.30);
+            color: #4ad0c0;
+        }
+        .arch-flow .node.broadcast {
+            background: rgba(74, 208, 192, 0.08);
+            border-color: rgba(74, 208, 192, 0.18);
+        }
+        .arch-flow .arrow {
+            color: #4ad0c0;
+            font-size: 16px;
+            opacity: 0.5;
+        }
+        .arch-branches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .arch-branch {
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .arch-branch:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .arch-branch .branch-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .arch-branch .branch-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .arch-branch .branch-desc {
+            font-size: 11px;
+            color: #5a9a9a;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        /* ── responsibilities two-column ── */
+        .resp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .resp-col {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.07);
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .resp-col h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .resp-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .resp-col ul li {
+            position: relative;
+            padding: 8px 0 8px 20px;
+            font-size: 14px;
+            color: #c0ddd8;
+            line-height: 1.65;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .resp-col ul li:last-child { border-bottom: none; }
+        .resp-col ul li::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 16px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.5;
+        }
+        .resp-col ul li strong {
+            color: #60d0c8;
+            font-weight: 600;
+        }
+
+        /* ── tech grid ── */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .tech-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .tech-card:hover {
+            border-color: rgba(74, 208, 192, 0.30);
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .tech-card .icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .tech-card .name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .tech-card .desc {
+            font-size: 11.5px;
+            color: #5a9a9a;
+            margin-top: 2px;
+        }
+
+        /* ── outcome highlights ── */
+        .outcome-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 16px 18px;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .outcome-item:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .outcome-item .badge {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(74, 208, 192, 0.12);
+            color: #4ad0c0;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .outcome-item .text {
+            font-size: 14.5px;
+            color: #c0ddd8;
+            line-height: 1.6;
+        }
+        .outcome-item .text strong {
+            color: #4ad0c0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 720px) {
+            .data-grid { grid-template-columns: repeat(2, 1fr); }
+            .resp-grid { grid-template-columns: 1fr; }
+            .arch-branches { grid-template-columns: repeat(2, 1fr); }
+            .detail-hero .project-title { font-size: 27px; }
+        }
+        @media (max-width: 480px) {
+            .data-grid { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: repeat(2, 1fr); }
+            .arch-branches { grid-template-columns: 1fr; }
+            .arch-flow { gap: 5px; }
+            .arch-flow .node { padding: 6px 10px; font-size: 11.5px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="fireworks"></canvas>
+    <div class="head">
+        <div class="main">
+            <a href="./index.html" class="logo"><img src="./assets/public/logo_text.svg"></a>
+            <div class="menu">
+                <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+            </div>
+            <div class="menu" id="menu-expand">
+                <li class="magical btn skin" id="menu-expand-child"><i class="icon menu-icon"></i></li>
+            </div>
+            <div id="menu-panel">
+                <div class="menu-panel-content">
+                    <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                    <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                    <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                    <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+                </div>
+            </div>
+        </div>
+        <blockquote><img src="./assets/public/logo.svg"></blockquote>
+    </div>
+
+    <div class="detail-page">
+        <a href="./work.html" class="back-link">
+            <svg viewBox="0 0 16 16"><path d="M10.55 7.58332H1.16663V6.41665H10.55L7.75415 3.62082L8.5791 2.79587L12.1645 6.3813C12.5062 6.72299 12.5062 7.27701 12.1645 7.61873L8.5791 11.2042L7.75415 10.3792L10.55 7.58332Z"/></svg>
+            返回作品集
+        </a>
+
+        <div class="detail-hero">
+            <h1 class="project-title">HookVip <span class="accent">Studio 框架</span></h1>
+            <p class="project-sub">一套数据驱动的 Xposed 模块框架：行为由规则表和位掩码决定，模块本体用 Compose 实现拟态奶白界面，目标应用内的入口用原生 View 注入。</p>
+            <div class="tags-row">
+                <span class="tag">Android · Xposed</span>
+                <span class="tag">Kotlin + Compose</span>
+                <span class="tag">位掩码驱动</span>
+                <span class="tag">探针隔离</span>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-pill"><span class="dot"></span>Kotlin</span>
+                <span class="tech-pill"><span class="dot"></span>Jetpack Compose</span>
+                <span class="tech-pill"><span class="dot"></span>Miuix KMP</span>
+                <span class="tech-pill"><span class="dot"></span>LSPosed</span>
+                <span class="tech-pill"><span class="dot"></span>Gradle</span>
+                <span class="tech-pill"><span class="dot"></span>JUnit</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🎯</span> 项目概述</h2>
+            <p class="lead">这是一套数据驱动的 Xposed 模块框架。传统写法把每个 Hook 点硬编码在代码里，改一个目标就要改一次源码、重新编译、重新签名，开发期一轮下来可能要十几分钟。</p>
+            <p class="lead">项目换了一个思路：把「目标应用的哪一个类、哪一个方法、映射到哪个功能位」写成 JSON 规则表，框架只负责按规则挂载。这样换目标只是换数据，A/B 实验只是改一个整数。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📊</span> 项目数据</h2>
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="num">8,554</div>
+                    <div class="label">主源码行数<br>core 1,597 / app 5,707</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">575</div>
+                    <div class="label">单元测试<br>core 105 / app 470</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">21/21</div>
+                    <div class="label">规则装载数<br>启动健康行输出</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">3 <small>个</small></div>
+                    <div class="label">构建 flavor<br>Normal / Compatible / Legacy</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">365 <small>行</small></div>
+                    <div class="label">内置规则表<br>每条标注置信度</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">3 <small>个</small></div>
+                    <div class="label">实测版本<br>versionCode 白名单</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏗️</span> 系统架构</h2>
+            <p class="desc">框架把「做什么」和「怎么做」分开：规则表描述目标应用的类与方法，Hook 引擎负责把它们装上去，位掩码决定这一次运行启用了哪些行为。换一个目标应用，只需要换规则表。</p>
+            <div class="arch-box">
+                <div class="arch-title">规则表驱动的模块与宿主注入分层</div>
+                <div class="arch-flow">
+                    <span class="node highlight">规则表 JSON</span>
+                    <span class="arrow">→</span>
+                    <span class="node broadcast">Hook 引擎<br><small>按规则挂载</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">安装闸门<br><small>只读 / 写入分类</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">宿主进程<br><small>运行时装载</small></span>
+                </div>
+                <div class="arch-branches">
+                    <div class="arch-branch">
+                        <div class="branch-icon">⚙️</div>
+                        <div class="branch-name">功能位</div>
+                        <div class="branch-desc">每个行为占一个 bit，编译期定默认值</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🔬</div>
+                        <div class="branch-name">只读探针</div>
+                        <div class="branch-desc">安全模式下仅此类可安装</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">📊</div>
+                        <div class="branch-name">健康行</div>
+                        <div class="branch-desc">版本 + 门状态 + 命中数，一行即可断言</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🎨</div>
+                        <div class="branch-name">模块 UI</div>
+                        <div class="branch-desc">Compose 拟态奶白界面</div>
+                    </div>
+                </div>
+            </div>
+            <p class="desc">规则表的每一项都带 <code>testedVersions</code> 与置信度标注：不在实测版本白名单内的目标按 PROBE 处理，只装安全的探针规则，避免在未知版本上误改行为。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">⚡</span> 核心实现</h2>
+            <div class="resp-grid">
+                <div class="resp-card">
+                    <h3>🔢 位掩码做行为总闸</h3>
+                    <p class="resp-intro">金额与权益相关的改动错误代价极高，因此项目把所有行为开关收敛成一个静态位掩码，而不是散落在各处的布尔变量。</p>
+                    <ul>
+                        <li><code>FeatureRegistry.DEFAULT_MASK</code> 是编译期默认值，运行时读到的值是一个十进制整数，启动时固定打印 <code>Applied mask=&lt;decimal&gt;</code></li>
+                        <li>从这个整数可以完整还原当次运行启用了哪些行为；出问题时用户把这个数字报过来即可定位</li>
+                        <li>A/B 对照只动一位：基线 <code>33555471</code> 与变体 <code>37749791</code> 异或得到 <code>4194320</code>，<code>bit_count()</code> 为 2，说明这次实验同时动了两项，不能当单变量对照使用</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🧪 探针与业务分离</h3>
+                    <p class="resp-intro">采集类探针需要额外安装 Hook，而安装动作本身会触发框架的类加载，被目标自身的完整性检测观察到，进而影响业务结果。</p>
+                    <ul>
+                        <li>探针默认全部关闭，需要时通过静态位掩码单独开启，不必重新编译</li>
+                        <li>探针按 <code>READONLY_PROBE</code> 与 <code>MUTATING</code> 分类，安装闸门在只读安全模式下只装前者</li>
+                        <li>保留 <code>PROBE_FREE</code> 全关对照配置，用来确认观测本身没有改变目标行为</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>📈 可观测性</h3>
+                    <p class="resp-intro">规则表驱动的模块最容易出现的故障是「静默失效」：构建成功、日志干净，但某几条规则没有挂上。</p>
+                    <ul>
+                        <li>健康行包含版本、门状态与规则命中数，例如 <code>HookEngine 21/21 gate=TESTED</code>，任何一次装载失败都能从这一行看出</li>
+                        <li>配置读取按可靠性排序：先读 <code>Application.dataDir</code>，再回退 <code>/proc/self/cmdline</code>，缺失键解析为空串交由调用方处理</li>
+                        <li>失败的实验归档保留，避免三个月后重复尝试同一条路</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🎯 工程化交付</h3>
+                    <p class="resp-intro">三个 flavor 覆盖不同宿主环境，构建与测试都可复现。</p>
+                    <ul>
+                        <li>core / app / inject 三层分离，核心逻辑不依赖 Android，可直接用 JVM 单测</li>
+                        <li>规则表以 JSON 内置在 assets 中，与框架代码解耦，新增目标不改框架</li>
+                        <li>575 个单元测试（core 105 / app 470），全量构建成功</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🧰</span> 技术栈</h2>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="icon">🧩</div>
+                    <div class="name">Kotlin</div>
+                    <div class="desc">主体开发语言</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🎨</div>
+                    <div class="name">Compose</div>
+                    <div class="desc">模块设置界面</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🖌️</div>
+                    <div class="name">Miuix KMP</div>
+                    <div class="desc">拟态奶白设计语言</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🔗</div>
+                    <div class="name">LSPosed</div>
+                    <div class="desc">现代 Xposed 接口</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">📜</div>
+                    <div class="name">规则表</div>
+                    <div class="desc">JSON 描述目标与功能位</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🧪</div>
+                    <div class="name">JUnit</div>
+                    <div class="desc">575 个单元测试</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏆</span> 项目成果</h2>
+            <div class="outcome-list">
+                <div class="outcome-item">
+                    <div class="badge">01</div>
+                    <div class="text">主源码 <strong>8,554 行 Kotlin</strong>，core / app / inject 三层分离，核心逻辑不依赖 Android</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">02</div>
+                    <div class="text"><strong>575 个单元测试</strong>（core 105 / app 470）全部通过，0 失败 0 错误</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">03</div>
+                    <div class="text">三种 flavor 构建成功，<strong>21 条规则一次性全部装载</strong>并由健康行断言</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">★</div>
+                    <div class="text">规则表内置 365 行、每条标注置信度与实测版本，未实测版本自动降级为探针模式</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📌</span> 沉淀与边界</h2>
+            <p class="lead">框架设计里最关键的取舍是：把便利性让位于可审计性。规则表里每条都记录置信度与实测版本，位掩码让每次运行都能用一个整数还原，健康行让规则装载状态一眼可见。</p>
+            <p class="lead">这些设计在被检测环境里尤其重要——你无法假设目标永远不变，所以必须能在它变化时立刻知道哪一条失效了。</p>
+        </div>
+    </div>
+
+<div class="footer">
+        <div class="copyright">
+            <div>© 2026 Built by <a href="https://www.ruox.cc.cd" target="_blank">Ruox</a></div>
+            <span>|</span>
+            <div class="fillings">
+                <a href="./about.html">Ruox</a>
+            </div>
+            <span>|</span>
+            <div class="friends">
+                <a href="https://github.com/p79463" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="widget">
+        <div class="shape-light"></div>
+        <div class="shape-star">
+            <div class="rising-stars rising-stars-visible">
+                <div style="height:1px;width:1px"></div>
+                <div style="height:2px;width:2px"></div>
+                <div style="height:1px;width:1px"></div>
+            </div>
+        </div>
+        <div class="shape-earth"></div>
+    </div>
+</body>
+<script>
+    window.addEventListener("mousemove", function (e) {
+        document.querySelectorAll(".magical").forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            element.style.setProperty("--mouse-x", `${offsetX}px`);
+            element.style.setProperty("--mouse-y", `${offsetY}px`);
+        });
+    });
+</script>
+<script src="./js/main.min.js"></script>
+<script src='./js/anime.js'></script>
+<script src='./js/firework.js'></script>
+</html>

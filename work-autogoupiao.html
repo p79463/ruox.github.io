@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="color-scheme: dark;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruox - Autogoupiao 自动预约系统</title>
+    <link rel="stylesheet" href="./css/style.min.css">
+    <link rel="stylesheet" href="./css/enhance.css">
+    <link rel="shortcut icon" href="./assets/public/favicon.svg"/>
+    <style>
+        /* ===== Detail Page Overrides — Cyan Accent ===== */
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            line-height: 1.7;
+        }
+
+        .detail-page {
+            max-width: 860px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── back link ── */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #5a9a9a;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 32px;
+            transition: color 0.25s;
+            cursor: pointer;
+        }
+        .back-link:hover { color: #4ad0c0; }
+        .back-link svg { width: 16px; height: 16px; fill: currentColor; }
+
+        /* ── hero ── */
+        .detail-hero {
+            margin-bottom: 44px;
+        }
+        .detail-hero .project-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #f0f0f8;
+            margin: 0 0 4px;
+            line-height: 1.25;
+        }
+        .detail-hero .project-sub {
+            font-size: 15px;
+            color: #5aaaaa;
+            margin: 0 0 12px;
+            max-width: 680px;
+        }
+        .detail-hero .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .detail-hero .tags-row .tag {
+            background: rgba(74, 208, 192, 0.10);
+            border: 1px solid rgba(74, 208, 192, 0.20);
+            color: #4ad0c0;
+            padding: 3px 13px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .detail-hero .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .detail-hero .tech-stack .tech-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #80c8c0;
+            padding: 4px 13px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .detail-hero .tech-stack .tech-pill:hover {
+            border-color: rgba(74, 208, 192, 0.35);
+            background: rgba(74, 208, 192, 0.10);
+        }
+        .detail-hero .tech-stack .tech-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.7;
+            flex-shrink: 0;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-actions .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(74, 208, 192, 0.25);
+            color: #80c8c0;
+            font-size: 13.5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .hero-actions .btn-ghost:hover {
+            border-color: #4ad0c0;
+            color: #fff;
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .hero-actions .btn-ghost svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* ── sections ── */
+        .detail-section {
+            margin-bottom: 44px;
+        }
+        .detail-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #d0e8e4;
+            margin: 0 0 18px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(74, 208, 192, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .detail-section h2 .sec-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: rgba(74, 208, 192, 0.08);
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        /* ── data cards ── */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 4px;
+        }
+        .data-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .data-card:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .data-card .num {
+            font-size: 26px;
+            font-weight: 700;
+            color: #4ad0c0;
+            margin-bottom: 4px;
+            line-height: 1.1;
+        }
+        .data-card .label {
+            font-size: 13.5px;
+            color: #90c8c0;
+            line-height: 1.5;
+        }
+
+        /* ── architecture diagram ── */
+        .arch-box {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.10);
+            border-radius: 12px;
+            padding: 32px 24px;
+            margin-top: 4px;
+        }
+        .arch-box .arch-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+        .arch-flow .node {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 7px;
+            background: rgba(74, 208, 192, 0.06);
+            border: 1px solid rgba(74, 208, 192, 0.14);
+            color: #c0ddd8;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .arch-flow .node.highlight {
+            background: rgba(74, 208, 192, 0.12);
+            border-color: rgba(74, 208, 192, 0.30);
+            color: #4ad0c0;
+        }
+        .arch-flow .node.broadcast {
+            background: rgba(74, 208, 192, 0.08);
+            border-color: rgba(74, 208, 192, 0.18);
+        }
+        .arch-flow .arrow {
+            color: #4ad0c0;
+            font-size: 16px;
+            opacity: 0.5;
+        }
+        .arch-branches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .arch-branch {
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 8px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .arch-branch:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .arch-branch .branch-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .arch-branch .branch-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .arch-branch .branch-desc {
+            font-size: 11px;
+            color: #5a9a9a;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        /* ── responsibilities two-column ── */
+        .resp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .resp-col {
+            background: rgba(74, 208, 192, 0.03);
+            border: 1px solid rgba(74, 208, 192, 0.07);
+            border-radius: 12px;
+            padding: 18px 20px;
+        }
+        .resp-col h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #4ad0c0;
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .resp-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .resp-col ul li {
+            position: relative;
+            padding: 8px 0 8px 20px;
+            font-size: 14px;
+            color: #c0ddd8;
+            line-height: 1.65;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .resp-col ul li:last-child { border-bottom: none; }
+        .resp-col ul li::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 16px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #4ad0c0;
+            opacity: 0.5;
+        }
+        .resp-col ul li strong {
+            color: #60d0c8;
+            font-weight: 600;
+        }
+
+        /* ── tech grid ── */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .tech-card {
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: center;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .tech-card:hover {
+            border-color: rgba(74, 208, 192, 0.30);
+            background: rgba(74, 208, 192, 0.08);
+        }
+        .tech-card .icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .tech-card .name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #c0ddd8;
+        }
+        .tech-card .desc {
+            font-size: 11.5px;
+            color: #5a9a9a;
+            margin-top: 2px;
+        }
+
+        /* ── outcome highlights ── */
+        .outcome-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .outcome-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: rgba(74, 208, 192, 0.04);
+            border: 1px solid rgba(74, 208, 192, 0.08);
+            border-radius: 10px;
+            padding: 16px 18px;
+            transition: border-color 0.25s, background 0.25s;
+        }
+        .outcome-item:hover {
+            border-color: rgba(74, 208, 192, 0.25);
+            background: rgba(74, 208, 192, 0.07);
+        }
+        .outcome-item .badge {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(74, 208, 192, 0.12);
+            color: #4ad0c0;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .outcome-item .text {
+            font-size: 14.5px;
+            color: #c0ddd8;
+            line-height: 1.6;
+        }
+        .outcome-item .text strong {
+            color: #4ad0c0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 720px) {
+            .data-grid { grid-template-columns: repeat(2, 1fr); }
+            .resp-grid { grid-template-columns: 1fr; }
+            .arch-branches { grid-template-columns: repeat(2, 1fr); }
+            .detail-hero .project-title { font-size: 27px; }
+        }
+        @media (max-width: 480px) {
+            .data-grid { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: repeat(2, 1fr); }
+            .arch-branches { grid-template-columns: 1fr; }
+            .arch-flow { gap: 5px; }
+            .arch-flow .node { padding: 6px 10px; font-size: 11.5px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="fireworks"></canvas>
+    <div class="head">
+        <div class="main">
+            <a href="./index.html" class="logo"><img src="./assets/public/logo_text.svg"></a>
+            <div class="menu">
+                <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+            </div>
+            <div class="menu" id="menu-expand">
+                <li class="magical btn skin" id="menu-expand-child"><i class="icon menu-icon"></i></li>
+            </div>
+            <div id="menu-panel">
+                <div class="menu-panel-content">
+                    <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                    <li class="magical btn nav" onclick="window.location.href='./work.html'">作品</li>
+                    <li class="magical btn" onclick="window.location.href='./blog.html'">博客</li>
+                    <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+                </div>
+            </div>
+        </div>
+        <blockquote><img src="./assets/public/logo.svg"></blockquote>
+    </div>
+
+    <div class="detail-page">
+        <a href="./work.html" class="back-link">
+            <svg viewBox="0 0 16 16"><path d="M10.55 7.58332H1.16663V6.41665H10.55L7.75415 3.62082L8.5791 2.79587L12.1645 6.3813C12.5062 6.72299 12.5062 7.27701 12.1645 7.61873L8.5791 11.2042L7.75415 10.3792L10.55 7.58332Z"/></svg>
+            返回作品集
+        </a>
+
+        <div class="detail-hero">
+            <h1 class="project-title">Autogoupiao <span class="accent">自动预约系统</span></h1>
+            <p class="project-sub">基于 Xposed 的医院定时预约模块，让多个就诊人、多个目标在放号瞬间并发抢号，同时保证开发和调试过程不会产生任何真实的预约副作用。</p>
+            <div class="tags-row">
+                <span class="tag">Android · Xposed</span>
+                <span class="tag">Kotlin + Compose</span>
+                <span class="tag">多就诊人并发</span>
+                <span class="tag">默认干跑</span>
+            </div>
+            <div class="tech-stack">
+                <span class="tech-pill"><span class="dot"></span>Kotlin</span>
+                <span class="tech-pill"><span class="dot"></span>Xposed API 82 / 102</span>
+                <span class="tech-pill"><span class="dot"></span>Jetpack Compose</span>
+                <span class="tech-pill"><span class="dot"></span>libxposed 102</span>
+                <span class="tech-pill"><span class="dot"></span>Gradle</span>
+                <span class="tech-pill"><span class="dot"></span>JUnit</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🎯</span> 项目概述</h2>
+            <p class="lead">这是一款面向医院定时预约的自动化模块。医院放号通常集中在固定时刻，人工在手机上反复刷新既慢又容易错过；而一次放号可能要同时服务多个就诊人，旧式「抢到一个就停」的做法会浪费剩余号源。</p>
+            <p class="lead">项目要解决的核心矛盾是：自动化越强，误操作代价越高。预约动作一旦发出就占用号源，取消还会消耗额度，开发期更不可能反复真跑。因此整个设计围绕「默认安全」展开——先保证不可能误触发，再谈功能完整。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📊</span> 项目数据</h2>
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="num">2 <small>院</small></div>
+                    <div class="label">已接入医院<br>阜外 / 广安门能力对等</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">3 <small>条</small></div>
+                    <div class="label">执行轨<br>手动 / 定时 / 监测</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">92</div>
+                    <div class="label">测试文件<br>modern + legacy 双 flavor</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">7 <small>项</small></div>
+                    <div class="label">反检测能力<br>逐项可独立开关</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">4 <small>通道</small></div>
+                    <div class="label">抓包覆盖<br>OKHTTP / URLCONN / REFLECT / 小程序</div>
+                </div>
+                <div class="data-card">
+                    <div class="num">0</div>
+                    <div class="label">默认干跑<br>未授权不产生真实订单</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏗️</span> 系统架构</h2>
+            <p class="desc">模块需要在不依赖人工的前提下，在放号时刻同时为多个就诊人、多个目标发起预约。下图是一次放号周期的完整路径：系统先按放号时刻派生批次，再决定每个目标走哪家医院的协议，最后经执行闸门判断是否允许真实提交。</p>
+            <div class="arch-box">
+                <div class="arch-title">从放号时刻到预约提交的完整链路</div>
+                <div class="arch-flow">
+                    <span class="node highlight">放号时刻</span>
+                    <span class="arrow">→</span>
+                    <span class="node broadcast">批次规划器<br><small>BatchKey 派生</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">路由守卫<br><small>fail-closed 白名单</small></span>
+                    <span class="arrow">→</span>
+                    <span class="node ">协议实现<br><small>两院能力对等</small></span>
+                </div>
+                <div class="arch-branches">
+                    <div class="arch-branch">
+                        <div class="branch-icon">⏰</div>
+                        <div class="branch-name">闹钟调度</div>
+                        <div class="branch-desc">按 distinct 放号时刻为每批建立独立闹钟，登记到本地账本</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🛡️</div>
+                        <div class="branch-name">执行闸门</div>
+                        <div class="branch-desc">把授权来源与停止条件收敛成一个纯函数，所有入口共用</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">📋</div>
+                        <div class="branch-name">任务模型</div>
+                        <div class="branch-desc">多就诊人 × 多目标 × 多日期，同排班只放 min(k, r)</div>
+                    </div>
+                    <div class="arch-branch">
+                        <div class="branch-icon">🔍</div>
+                        <div class="branch-name">干跑断言</div>
+                        <div class="branch-desc">零下单、不触碰就诊人接口，由自动化测试保证</div>
+                    </div>
+                </div>
+            </div>
+            <p class="desc">整套链路的授权与停止条件集中在 <code>ExecutionGate</code> 这一个纯函数里，它不碰系统、文件与时间，因此可以直接用 JVM 单测覆盖各种组合。</p>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">⚡</span> 核心实现</h2>
+            <div class="resp-grid">
+                <div class="resp-card">
+                    <h3>🔒 安全默认值</h3>
+                    <p class="resp-intro">预约是不可撤销的外部操作，一旦发出就占用号源，取消还会消耗额度。因此安全设计不是加提示，而是把默认值设在最保守的一侧。</p>
+                    <ul>
+                        <li>抢号计划数据类把 <code>dryRun</code> 默认设为 <code>true</code>，反序列化遇到空串、缺字段或非 JSON 时一律回落到这个干跑对象，一条写坏的配置不会变成一条真跑配置</li>
+                        <li>真跑授权必须晚于本次进程启动时刻：授权时间戳记在配置里，进程重启后旧时间戳必然小于新的启动时间，授权自动失效，必须重新确认</li>
+                        <li>系统重投旧 Intent（<code>START_REDELIVER_INTENT</code>）时，冻结的 extra 与实时配置做单调收敛——任一路是干跑，结果就是干跑，旧数据只能让判定更保守</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🧭 并发与停止条件</h3>
+                    <p class="resp-intro">旧实现「一次查号 → 按序保底，抢到一个即停」，天花板是一个放号批次只能服务一个就诊人。新模型把终止条件改成「所有目标都无待办」。</p>
+                    <ul>
+                        <li>批次标识 <code>BatchKey{hospitalId, releaseAtMs}</code> 由作业派生而不持久化。刻意不落盘，是为了避免出现第二份可能与任务列表不一致的状态副本</li>
+                        <li>同排班 k 个就诊人、余号 r，只放 <code>min(k, r)</code> 个，多出记 <code>failed(soldOut)</code>，不中止整批；串行下单间隔 300–800ms</li>
+                        <li>终止条件从「成功一次即停」改为 <code>STOP_BATCH_DONE</code>（pending 全空才停）；部分失败用 <code>PARTIAL</code> 表达，不用异常中断整批</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>🏥 多医院分流</h3>
+                    <p class="resp-intro">两家医院的接口字段不一致，早期实现在字段缺失时回落到默认医院，曾把一家的就诊人标识当成另一家的患者标识发出去。</p>
+                    <ul>
+                        <li>协议判定写成 fail-closed 白名单：未显式认领的医院一律不请求，只发「协议未接入」通知</li>
+                        <li>判定逻辑只有一个出处 <code>protocolOf()</code>，闹钟接收器与执行器共用，避免「接收器写一套、执行器写另一套」</li>
+                        <li>到点执行前设分层守卫，对非本院目标直接拒绝；「保存即重排」也加了硬防线，定时未启用就直接返回</li>
+                    </ul>
+                </div>
+                <div class="resp-card">
+                    <h3>✅ 验证与反检测</h3>
+                    <p class="resp-intro">自动化模块的验收不能只看构建成功。项目把验收拆成三重：协议正确性、干跑安全性、真实设备行为。</p>
+                    <ul>
+                        <li>92 个测试文件，modern 与 legacy 两套 flavor 各自独立跑通</li>
+                        <li>干跑模式下直接断言下单请求数为零、不触碰就诊人接口，作为自动化回归的一部分</li>
+                        <li>7 项反检测逐项可开关，覆盖栈帧、类加载器、文件系统、日志、系统属性、Mock 标记与调试检测</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🧰</span> 技术栈</h2>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="icon">🧩</div>
+                    <div class="name">Kotlin</div>
+                    <div class="desc">核心逻辑与数据模型</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🎨</div>
+                    <div class="name">Compose</div>
+                    <div class="desc">六个页面的奶白拟态界面</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🔗</div>
+                    <div class="name">libxposed 102</div>
+                    <div class="desc">现代 Hook 接口</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">⏱️</div>
+                    <div class="name">AlarmManager</div>
+                    <div class="desc">批次独立的定时触发</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">📦</div>
+                    <div class="name">ContentProvider</div>
+                    <div class="desc">宿主与模块的跨进程通道</div>
+                </div>
+                <div class="tech-card">
+                    <div class="icon">🧪</div>
+                    <div class="name">JUnit</div>
+                    <div class="desc">92 个测试文件</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">🏆</span> 项目成果</h2>
+            <div class="outcome-list">
+                <div class="outcome-item">
+                    <div class="badge">01</div>
+                    <div class="text">核心能力已交付：<strong>多就诊人 × 多目标 × 多日期批次</strong>全部打通，两家医院能力对等</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">02</div>
+                    <div class="text">安全性来自结构而非自觉：副作用收敛到单一出口，<strong>默认值与路由默认拒绝</strong>两道约束同时生效</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">03</div>
+                    <div class="text"><strong>92 个测试文件</strong>覆盖核心逻辑，modern 与 legacy 两套 flavor 独立通过</div>
+                </div>
+                <div class="outcome-item">
+                    <div class="badge">★</div>
+                    <div class="text">配置能力扩展到 App 内自助修改抢号规则，并带首次配置诊断</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h2><span class="sec-icon">📌</span> 沉淀与边界</h2>
+            <p class="lead">这个项目最有价值的部分不是抢号本身，而是把「不可撤销的外部操作」拆成了可测试的几层：授权是否有效、目标是否可路由、批次是否还有待办。这三层都是纯函数，可以被穷举验证。</p>
+            <p class="lead">同理，凡是涉及身份与目标的分发逻辑，默认值都应该指向「拒绝」而不是「猜测」。回落到一个具体值省下的那行判断，会在数据不完整那天全数还回来。</p>
+        </div>
+    </div>
+
+<div class="footer">
+        <div class="copyright">
+            <div>© 2026 Built by <a href="https://www.ruox.cc.cd" target="_blank">Ruox</a></div>
+            <span>|</span>
+            <div class="fillings">
+                <a href="./about.html">Ruox</a>
+            </div>
+            <span>|</span>
+            <div class="friends">
+                <a href="https://github.com/p79463" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="widget">
+        <div class="shape-light"></div>
+        <div class="shape-star">
+            <div class="rising-stars rising-stars-visible">
+                <div style="height:1px;width:1px"></div>
+                <div style="height:2px;width:2px"></div>
+                <div style="height:1px;width:1px"></div>
+            </div>
+        </div>
+        <div class="shape-earth"></div>
+    </div>
+</body>
+<script>
+    window.addEventListener("mousemove", function (e) {
+        document.querySelectorAll(".magical").forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            element.style.setProperty("--mouse-x", `${offsetX}px`);
+            element.style.setProperty("--mouse-y", `${offsetY}px`);
+        });
+    });
+</script>
+<script src="./js/main.min.js"></script>
+<script src='./js/anime.js'></script>
+<script src='./js/firework.js'></script>
+</html>
