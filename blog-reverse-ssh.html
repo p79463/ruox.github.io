@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="color-scheme: dark;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruox - 手机没有公网入口时，电脑怎么连它的 SSH</title>
+    <link rel="stylesheet" href="./css/style.min.css">
+    <link rel="stylesheet" href="./css/enhance.css">
+    <link rel="shortcut icon" href="./assets/public/favicon.svg" />
+    <style>
+        /* ---- blog-post layout ---- */
+        .blog-post {
+            max-width: 800px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #8b8ba7;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 0.2s;
+            margin-bottom: 32px;
+        }
+        .back-link:hover { color: #E8E8F6; }
+
+        /* ---- Blog Hero ---- */
+        .blog-hero {
+            margin-bottom: 40px;
+        }
+        .blog-hero h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #E8E8F6;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            line-height: 1.25;
+        }
+        .blog-hero .blog-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #a0a0b8;
+            margin-bottom: 14px;
+        }
+        .blog-hero .blog-meta .blog-date {
+            color: #a89aff;
+        }
+        .blog-hero .blog-meta .blog-category {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(168, 154, 255, 0.10);
+            color: #a89aff;
+            border: 1px solid rgba(168, 154, 255, 0.20);
+        }
+        .blog-hero .blog-meta .blog-divider {
+            color: #4a4a5e;
+        }
+
+        /* ---- Blog Content ---- */
+        .blog-content {
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 14px;
+            padding: 36px 40px;
+        }
+        .blog-content h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #D0C8FF;
+            margin: 36px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(168, 154, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .blog-content h2:first-of-type {
+            margin-top: 0;
+        }
+        .blog-content h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 22px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #a89aff, #7c6cf0);
+            flex-shrink: 0;
+        }
+        .blog-content h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #C8C0F0;
+            margin: 28px 0 12px;
+        }
+        .blog-content p {
+            font-size: 14.5px;
+            line-height: 1.85;
+            color: #c4c4dc;
+            margin: 0 0 14px;
+        }
+        .blog-content ul, .blog-content ol {
+            margin: 0 0 14px;
+            padding: 0 0 0 22px;
+        }
+        .blog-content li {
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: #c4c4dc;
+            margin-bottom: 6px;
+        }
+        .blog-content li strong {
+            color: #a89aff;
+            font-weight: 600;
+        }
+        .blog-content strong {
+            color: #b8b0e8;
+        }
+        .blog-content .blog-code-block {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(168, 154, 255, 0.08);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0 20px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #d0c8f0;
+            overflow-x: auto;
+        }
+        .blog-content .blog-code-block .keyword {
+            color: #a89aff;
+        }
+        .blog-content .blog-code-block .comment {
+            color: #6a6a88;
+            font-style: italic;
+        }
+        .blog-content .blog-code-block .string {
+            color: #8fca9a;
+        }
+        .blog-content .blog-code-block .type {
+            color: #7fc1ff;
+        }
+        .blog-content .blog-tip {
+            background: rgba(168, 154, 255, 0.06);
+            border: 1px solid rgba(168, 154, 255, 0.12);
+            border-left: 3px solid #a89aff;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 18px 0;
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: #c8c0e8;
+        }
+        .blog-content .blog-tip::before {
+            content: '💡 ';
+            font-weight: 600;
+            color: #a89aff;
+        }
+        .blog-content .blog-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168, 154, 255, 0.15), transparent);
+            margin: 32px 0;
+        }
+
+        /* ---- Blog Footer / Tag ---- */
+        .blog-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(168, 154, 255, 0.10);
+        }
+        .blog-tags .blog-tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(168, 154, 255, 0.08);
+            color: #a89aff;
+            border: 1px solid rgba(168, 154, 255, 0.15);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .blog-tags .blog-tag:hover {
+            background: rgba(168, 154, 255, 0.15);
+            border-color: rgba(168, 154, 255, 0.30);
+        }
+
+        /* ---- Responsive ---- */
+        @media screen and (max-width: 768px) {
+            .blog-post { padding: 0 16px; margin: 24px auto 40px; }
+            .blog-hero h1 { font-size: 24px; }
+            .blog-content { padding: 24px 20px; }
+            .blog-content h2 { font-size: 19px; }
+            .blog-content h3 { font-size: 15px; }
+        }
+        @media screen and (max-width: 480px) {
+            .blog-content { padding: 18px 14px; }
+            .blog-hero h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="fireworks"></canvas>
+
+    <!-- Header -->
+    <div class="head">
+        <div class="main">
+            <a href="./index.html" class="logo"><img src="./assets/public/logo_text.svg"></a>
+            <div class="menu">
+                <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                <li class="magical btn" onclick="window.location.href='./work.html'">作品</li>
+                <li class="magical btn nav" onclick="window.location.href='./blog.html'">博客</li>
+                <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+            </div>
+            <div class="menu" id="menu-expand">
+                <li class="magical btn skin" id="menu-expand-child"><i class="icon menu-icon"></i></li>
+            </div>
+            <div id="menu-panel">
+                <div class="menu-panel-content">
+                    <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                    <li class="magical btn" onclick="window.location.href='./work.html'">作品</li>
+                    <li class="magical btn nav" onclick="window.location.href='./blog.html'">博客</li>
+                    <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+                </div>
+            </div>
+        </div>
+        <blockquote><img src="./assets/public/logo.svg"></blockquote>
+    </div>
+
+    <!-- Blog Post -->
+    <div class="blog-post">
+        <a href="./blog.html" class="back-link">← 返回博客</a>
+        <div class="blog-hero"><h1>手机没有公网入口时，电脑怎么连它的 SSH</h1>
+        <div class="blog-meta"><span class="blog-date">2026-12-08</span><span class="blog-divider">|</span><span class="blog-category">网络 / Android</span></div></div>
+        <div class="blog-content">
+<p>手机上跑了一个 SSH 服务，想让电脑连上去。第一反应是查手机 IP 然后直接连，但这一步在真实网络里经常失败：家里路由器的防火墙默认丢弃入站连接，蜂窝网络下手机通常拿不到公网地址。手机自己是被动方，能不能被连上取决于所处的网络。</p>
+<p>换个方向就简单了：让手机主动连出去，在电脑上留一条通道。本文用一个实际项目的实现说明这个思路，包括连接怎么建立、认证分几层、以及一个容易踩的端口配置问题。</p>
+<h2>先理解为什么直连不行</h2>
+<p>手机上的 SSH 服务默认监听 <code>8023</code> 端口。Go 代码里有一处地址规范化：如果传入的是 <code>0.0.0.0</code>、<code>::</code> 或 <code>[::]</code> 这类通配地址，就只保留端口部分，交给 <code>net.Listen</code> 自己决定监听哪些协议栈。</p>
+<pre class="blog-code-block"><code>// 0.0.0.0:PORT 只监听 IPv4；空 host 在支持的平台上监听双栈
+addr := &quot;:8023&quot;
+if i := strings.LastIndex(addr, &quot;:&quot;); i &gt; 0 {
+    h := addr[:i]
+    if h == &quot;0.0.0.0&quot; || h == &quot;::&quot; || h == &quot;[::]&quot; {
+        addr = addr[i:]
+    }
+}</code></pre>
+<p>这一步解决的是「本机能接受哪些协议的连接」。它管不了另外两件事：路由器的防火墙是否放行入站，以及运营商是否给了手机一个公网地址。蜂窝网络下手机通常处于 CGNAT 之后，即便拿到 IPv6 地址，入站连接也可能被丢弃。</p>
+<p>所以问题不在手机有没有监听，而在网络是否允许外部主动拨入。这个方向不由应用决定。</p>
+<h2>反向通道：让手机主动连出去</h2>
+<p>既然入站不可靠，就反转连接方向。电脑上跑一个桥接服务，手机主动连它，建立后保持若干条空闲连接。等电脑上的 SSH 客户端需要连手机时，桥接服务把一条空闲连接交给它使用。</p>
+<p>具体分四步：</p>
+<ol>
+<li>手机启动后，向电脑桥接服务的 <code>/__rev</code> 端点发起 HTTP Upgrade 请求，协议名 <code>dsh-rev</code>，请求头带上访问口令。</li>
+<li>桥接服务验证通过，把这条 TCP 连接的字节流存进空闲池，不立刻使用。</li>
+<li>电脑上有人执行 <code>ssh -p 8023 root@127.0.0.1</code>，桥接服务从池里取一条连接，先写一个字节的 attach 信号。</li>
+<li>手机读到这个字节，把连接的读写两端接到本机 SSH 服务上。此后桥接服务只做双向转发。</li>
+</ol>
+<pre class="blog-code-block"><code># 1. 手机 → 电脑桥接：申请一条空闲管道
+GET /__rev HTTP/1.1
+Connection: Upgrade
+Upgrade: dsh-rev
+x-dsh-pass: &lt;bridge-passphrase&gt;
+
+# 2. 电脑本地 SSH 客户端到达时，桥接写入 1 字节 0x01
+# 3. 手机读到 0x01，连接本机 sshd（Java 侧源码实际调用）
+new Socket().connect(
+    new InetSocketAddress(&quot;127.0.0.1&quot;, SSHD_PORT), 4000);</code></pre>
+<p>这里有两个 <code>127.0.0.1</code>，分属不同设备，是这类方案最容易混淆的地方：</p>
+<ul>
+<li>电脑上执行的 <code>ssh -p 8023 root@127.0.0.1</code>，连接的是<strong>电脑自己</strong>的桥接服务。</li>
+<li>手机读到 attach 信号后连接的 <code>127.0.0.1:8023</code>，是<strong>手机自己</strong>的 SSH 服务。</li>
+</ul>
+<p>源码注释里明确写了这一点：两端的端口号<strong>故意设成一样</strong>，这样同一条命令在两端读起来一致，尽管两个 8023 分属两台机器。这是设计选择，不是巧合。</p>
+<h2>为什么要预先保持多条空闲连接</h2>
+<p>如果等电脑发起连接时手机才开始拨号，用户要等一轮完整的握手。所以手机提前建立并保持连接，电脑侧随取随用。</p>
+<p>手机端维持两条空闲连接，建立失败后等 15 秒重试，空闲约 100 秒后主动刷新。桥接服务对闲置连接设了 120 秒的过期时间，必须比手机端刷新间隔长，否则手机还没来得及换新，旧连接已经被丢了。</p>
+<pre class="blog-code-block"><code>// 手机侧：两条空闲管道，15 秒重试，100 秒刷新
+private static final int PARKED = 2;
+private static final int RETRY_MS = 15000;
+private static final int PARK_WAIT_MS = 100000;  // bridge 在 120s 丢弃空闲管道
+
+// 桥接侧
+const REV_IDLE_MAX = 4;
+const REV_IDLE_TTL_MS = 120000;</code></pre>
+<p>两个数字之间的关系值得注意：手机 100 秒刷新，桥接 120 秒丢弃，中间留了 20 秒余量。如果反过来设成手机 130 秒刷新，就会出现一段「桥接已经不要了，手机还以为自己在」的空窗，电脑发起连接时取不到可用管道。</p>
+<h2>换了网络还能不能连回来</h2>
+<p>手机离开家庭 Wi-Fi 之后，之前缓存的内网地址就失效了。所以手机端维护一个备选地址列表，按顺序尝试：当前正在使用的地址、已保存的电脑公网 IPv6、Tailscale 地址、局域网地址、手动填写的地址。</p>
+<p>把公网 IPv6 排在 Tailscale 之前，意味着有公网 IPv6 时优先直连，Tailscale 作为下一层回退。这样在有条件的网络里走最短路径，条件不满足时自动降级。</p>
+<p>地址写法上还要处理一个细节：IPv6 字面量在 URL 里必须用方括号包裹，否则冒号会被当成端口分隔符。</p>
+<h2>接入电脑上的工作台</h2>
+<p>同一个桥接服务还承担另一件事：让手机浏览器访问电脑上运行的 DSH 工作台。这条链路和 SSH 是两回事，它是 HTTP 反向代理，把手机请求转发给本机的 Web 服务。</p>
+<p>认证分成两层：</p>
+<ul>
+<li><strong>桥接层</strong>：环境变量 <code>DSH_BRIDGE_PASS</code> 提供访问口令，每个请求带 <code>x-dsh-pass</code> 头。校验通过后发一个登录 cookie。</li>
+<li><strong>工作台层</strong>：桥接进程读取本机令牌，向工作台换一个签名 cookie，之后转发时携带。</li>
+</ul>
+<pre class="blog-code-block"><code>function passOk(req) {
+  if (!BRIDGE_PASS) return true;
+  if (String(req.headers.cookie || &#x27;&#x27;).includes(&#x27;DSH_AUTH&#x27;)) return true;
+  return passProvided(req);  // 检查请求头或一次性查询参数
+}</code></pre>
+<p>转发时还需要重写 <code>Host</code> 和 <code>Origin</code> 为工作台信任的标识，通常是本机地址加端口。这个值必须和工作台启动时允许的 trusted-host 一致，否则请求会被拒。</p>
+<h2>最容易踩的坑：端口对不上</h2>
+<p>手机 SSH 服务的监听端口可以在设置里改，但反向通道在 attach 阶段连接本机 SSH 时用的是常量 <code>8023</code>。</p>
+<p>如果用户把设置里的端口改成 <code>9023</code>，结果是这样：手机照样能连上桥接服务、管道建立成功、电脑侧看起来一切正常，但 attach 之后手机去连 <code>127.0.0.1:8023</code>，那个端口上什么都没有，连接被拒绝。</p>
+<p>这种失败最难查，因为它发生在最后一步。前面的每一环都成功了，日志里看不到明显错误。此时去换 IPv6 地址、调防火墙、重启桥接服务都没用，问题在手机自己的回环连接上。</p>
+<div class="blog-tip">这类问题的通用排查顺序：先确认管道建立了没有，再确认电脑本地端口在监听，最后确认 attach 后手机能否连上自己的 SSH 服务。三步分开验证，才能定位到具体哪一段坏了。</div>
+<h2>验证边界</h2>
+<p>项目记录过一次实测：在公网 IPv6 可以直连桥接服务的条件下，电脑从本地反向拿到手机的 root shell，当次未走 Tailscale。</p>
+<p>这条记录证明的是「手机主动拨出的反向路径可用」。它不证明手机的公网 IPv6 可以被外部直接入站访问，两者字面接近，网络语义完全不同。写结论时把这两件事分开，能避免后续有人基于错误前提去设计功能。</p>
+<h2>这套思路可以迁移到哪</h2>
+<ul>
+<li>入站不可达时反转连接方向，由被访问方主动建立并保持连接。</li>
+<li>预先保持多条空闲连接，避免访问方等待拨号。</li>
+<li>保留地址备选列表，网络变化时按顺序回退。</li>
+<li>区分「出站反向可用」和「入站直连可用」两种验证结论。</li>
+<li>同一个端口号出现在两端时，先确认它们是两台机器上的两个监听。</li>
+</ul>
+<p>反向通道不是 VPN 的替代品。它适合「偶尔需要从电脑连手机」的场景：把访问入口固定在本机端口上，把复杂的网络发现与重试逻辑放在手机端。</p>
+        </div>
+        <div class="blog-tags"><span class="blog-tag">Android</span><span class="blog-tag">SSH</span><span class="blog-tag">IPv6</span><span class="blog-tag">网络</span></div>
+    </div>
+
+    <!-- Widget -->
+    <div class="widget">
+        <div class="shape-light"></div>
+        <div class="shape-star">
+            <div class="rising-stars rising-stars-visible">
+                <div style="height:1px;width:1px"></div>
+                <div style="height:2px;width:2px"></div>
+                <div style="height:1px;width:1px"></div>
+            </div>
+        </div>
+        <div class="shape-earth"></div>
+    </div>
+</body>
+<script>
+    window.addEventListener("mousemove", function (e) {
+        document.querySelectorAll(".magical").forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            element.style.setProperty("--mouse-x", `${offsetX}px`);
+            element.style.setProperty("--mouse-y", `${offsetY}px`);
+        });
+    });
+</script>
+<script src="./js/main.min.js"></script>
+<script src='./js/anime.js'></script>
+<script src='./js/firework.js'></script>
+</html>
