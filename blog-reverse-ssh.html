@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ruox - 手机没有公网入口时，电脑怎么连它的 SSH</title>
+    <title>Ruox - 手机能上网，却连不进去：电脑怎么 SSH 到它</title>
     <link rel="stylesheet" href="./css/style.min.css">
     <link rel="stylesheet" href="./css/enhance.css">
     <link rel="shortcut icon" href="./assets/public/favicon.svg" />
@@ -240,12 +240,12 @@
     <!-- Blog Post -->
     <div class="blog-post">
         <a href="./blog.html" class="back-link">← 返回博客</a>
-        <div class="blog-hero"><h1>手机没有公网入口时，电脑怎么连它的 SSH</h1>
+        <div class="blog-hero"><h1>手机能上网，却连不进去：电脑怎么 SSH 到它</h1>
         <div class="blog-meta"><span class="blog-date">2026-12-08</span><span class="blog-divider">|</span><span class="blog-category">网络 / Android</span></div></div>
         <div class="blog-content">
-<p>手机上跑了一个 SSH 服务，想让电脑连上去。第一反应是查手机 IP 然后直接连，但这一步在真实网络里经常失败：家里路由器的防火墙默认丢弃入站连接，蜂窝网络下手机通常拿不到公网地址。手机自己是被动方，能不能被连上取决于所处的网络。</p>
+<p>手机上跑了一个 SSH 服务，想让电脑连上去。手机有网，能主动访问互联网，但这和「别人能连进来」是两件事。家里路由器的防火墙默认丢弃入站连接，蜂窝网络下手机通常位于运营商 NAT 之后，所以查到一个 IP 也未必连得进去。手机能不能被连上，取决于它所处的网络允不允许外部主动拨入。</p>
 <p>换个方向就简单了：让手机主动连出去，在电脑上留一条通道。本文用一个实际项目的实现说明这个思路，包括连接怎么建立、认证分几层、以及一个容易踩的端口配置问题。</p>
-<h2>先理解为什么直连不行</h2>
+<h2>先分清「能上网」和「能被连入」</h2>
 <p>手机上的 SSH 服务默认监听 <code>8023</code> 端口。Go 代码里有一处地址规范化：如果传入的是 <code>0.0.0.0</code>、<code>::</code> 或 <code>[::]</code> 这类通配地址，就只保留端口部分，交给 <code>net.Listen</code> 自己决定监听哪些协议栈。</p>
 <pre class="blog-code-block"><code>// 0.0.0.0:PORT 只监听 IPv4；空 host 在支持的平台上监听双栈
 addr := &quot;:8023&quot;
