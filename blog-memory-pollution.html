@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="color-scheme: dark;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruox - 记忆串台排查：三层独立的注入路径</title>
+    <link rel="stylesheet" href="./css/style.min.css">
+    <link rel="stylesheet" href="./css/enhance.css">
+    <link rel="shortcut icon" href="./assets/public/favicon.svg" />
+    <style>
+        /* ---- blog-post layout ---- */
+        .blog-post {
+            max-width: 800px;
+            margin: 40px auto 60px;
+            padding: 0 24px;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #8b8ba7;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 0.2s;
+            margin-bottom: 32px;
+        }
+        .back-link:hover { color: #E8E8F6; }
+
+        /* ---- Blog Hero ---- */
+        .blog-hero {
+            margin-bottom: 40px;
+        }
+        .blog-hero h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #E8E8F6;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            line-height: 1.25;
+        }
+        .blog-hero .blog-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #a0a0b8;
+            margin-bottom: 14px;
+        }
+        .blog-hero .blog-meta .blog-date {
+            color: #a89aff;
+        }
+        .blog-hero .blog-meta .blog-category {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(168, 154, 255, 0.10);
+            color: #a89aff;
+            border: 1px solid rgba(168, 154, 255, 0.20);
+        }
+        .blog-hero .blog-meta .blog-divider {
+            color: #4a4a5e;
+        }
+
+        /* ---- Blog Content ---- */
+        .blog-content {
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 14px;
+            padding: 36px 40px;
+        }
+        .blog-content h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #D0C8FF;
+            margin: 36px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(168, 154, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .blog-content h2:first-of-type {
+            margin-top: 0;
+        }
+        .blog-content h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 22px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, #a89aff, #7c6cf0);
+            flex-shrink: 0;
+        }
+        .blog-content h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #C8C0F0;
+            margin: 28px 0 12px;
+        }
+        .blog-content p {
+            font-size: 14.5px;
+            line-height: 1.85;
+            color: #c4c4dc;
+            margin: 0 0 14px;
+        }
+        .blog-content ul, .blog-content ol {
+            margin: 0 0 14px;
+            padding: 0 0 0 22px;
+        }
+        .blog-content li {
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: #c4c4dc;
+            margin-bottom: 6px;
+        }
+        .blog-content li strong {
+            color: #a89aff;
+            font-weight: 600;
+        }
+        .blog-content strong {
+            color: #b8b0e8;
+        }
+        .blog-content .blog-code-block {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid rgba(168, 154, 255, 0.08);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0 20px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #d0c8f0;
+            overflow-x: auto;
+        }
+        .blog-content .blog-code-block .keyword {
+            color: #a89aff;
+        }
+        .blog-content .blog-code-block .comment {
+            color: #6a6a88;
+            font-style: italic;
+        }
+        .blog-content .blog-code-block .string {
+            color: #8fca9a;
+        }
+        .blog-content .blog-code-block .type {
+            color: #7fc1ff;
+        }
+        .blog-content .blog-tip {
+            background: rgba(168, 154, 255, 0.06);
+            border: 1px solid rgba(168, 154, 255, 0.12);
+            border-left: 3px solid #a89aff;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 18px 0;
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: #c8c0e8;
+        }
+        .blog-content .blog-tip::before {
+            content: '💡 ';
+            font-weight: 600;
+            color: #a89aff;
+        }
+        .blog-content .blog-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(168, 154, 255, 0.15), transparent);
+            margin: 32px 0;
+        }
+
+        /* ---- Blog Footer / Tag ---- */
+        .blog-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(168, 154, 255, 0.10);
+        }
+        .blog-tags .blog-tag {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            background: rgba(168, 154, 255, 0.08);
+            color: #a89aff;
+            border: 1px solid rgba(168, 154, 255, 0.15);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .blog-tags .blog-tag:hover {
+            background: rgba(168, 154, 255, 0.15);
+            border-color: rgba(168, 154, 255, 0.30);
+        }
+
+        /* ---- Responsive ---- */
+        @media screen and (max-width: 768px) {
+            .blog-post { padding: 0 16px; margin: 24px auto 40px; }
+            .blog-hero h1 { font-size: 24px; }
+            .blog-content { padding: 24px 20px; }
+            .blog-content h2 { font-size: 19px; }
+            .blog-content h3 { font-size: 15px; }
+        }
+        @media screen and (max-width: 480px) {
+            .blog-content { padding: 18px 14px; }
+            .blog-hero h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="fireworks"></canvas>
+
+    <!-- Header -->
+    <div class="head">
+        <div class="main">
+            <a href="./index.html" class="logo"><img src="./assets/public/logo_text.svg"></a>
+            <div class="menu">
+                <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                <li class="magical btn" onclick="window.location.href='./work.html'">作品</li>
+                <li class="magical btn nav" onclick="window.location.href='./blog.html'">博客</li>
+                <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+            </div>
+            <div class="menu" id="menu-expand">
+                <li class="magical btn skin" id="menu-expand-child"><i class="icon menu-icon"></i></li>
+            </div>
+            <div id="menu-panel">
+                <div class="menu-panel-content">
+                    <li class="magical btn" onclick="window.location.href='./index.html'">首页</li>
+                    <li class="magical btn" onclick="window.location.href='./work.html'">作品</li>
+                    <li class="magical btn nav" onclick="window.location.href='./blog.html'">博客</li>
+                    <li class="magical btn" onclick="window.location.href='./about.html'">关于</li>
+                </div>
+            </div>
+        </div>
+        <blockquote><img src="./assets/public/logo.svg"></blockquote>
+    </div>
+
+    <!-- Blog Post -->
+    <div class="blog-post">
+        <a href="./blog.html" class="back-link">← 返回博客</a>
+        <div class="blog-hero"><h1>记忆串台排查：三层独立的注入路径</h1>
+        <div class="blog-meta"><span class="blog-date">2026-12-09</span><span class="blog-divider">|</span><span class="blog-category">工程方法 / 调试</span></div></div>
+        <div class="blog-content">
+
+<p>现象很具体：我在改一个 LSPosed 注入类项目，助手在分析里突然开始讲「内核驱动加载规范、设备节点、ioctl 通道」——那是另一个项目的硬约束，跟当前任务毫无关系。更糟的是它被当成前提，直接影响了方案。</p>
+
+<p>这类问题通常被笼统归为「记忆串了」。但真正排查下来，同一个现象背后有三层完全独立的原因，修好一层才会暴露下一层。这篇记录整个过程，包括两次走错的修复方向。</p>
+
+<h2>第一层：全局规则文件里的项目专属规则</h2>
+
+<p>第一反应是怀疑向量检索把别的项目记忆搜出来了。查下来不是。</p>
+
+<p>真正的来源是 <code>~/.dsh/AGENTS.md</code>。这个文件会在每个会话启动时被整段注入，里面有一段「驱动加载强制规定」，写着某型号设备、某内核节点、某驱动版本号——都是单个项目的细节，却被归档成了「用户级通用规则」。</p>
+
+<p>这里有一个容易忽略的机制：<code>AGENTS.md</code> 不是手写的，它是从 magpie 的 Library 生成的。</p>
+
+<pre class="blog-code-block"><code>~/.config/magpie/library/instructions.md   ← 真正的源头
+        │  magpie 生成
+        ▼
+~/.dsh/AGENTS.md                           ← 每次会话注入
+        │
+        ▼
+注入到每个会话的系统提示</code></pre>
+
+<p>所以只删 <code>AGENTS.md</code> 里的那段是没用的——下次同步会从源头重新写回来。必须删 <code>instructions.md</code> 里的源头，再把防腐规则写进去。</p>
+
+<div class="blog-tip">遇到「配置文件里有一条不该有的规则」，先分清它是<b>源头</b>还是<b>生成物</b>。改生成物只能管到下一次重新生成之前。</div>
+
+<h2>第二层：网关每轮自动注入，没有项目过滤</h2>
+
+<p>修完第一层，过了几天又出现串台。这次更奇怪：显式按项目召回是干净的，但每轮对话开始前还是会被塞进无关记忆。</p>
+
+<p>这就暴露了关键的一点——<b>记忆进入上下文有两条不同的路径</b>：</p>
+
+<ol>
+<li><b>手动召回</b>：执行 <code>rsrs recall "关键词" --project 项目名</code>，带项目过滤，隔离正常。</li>
+<li><b>网关每轮自动注入</b>：对话每一轮，网关插件在返回前自动召回若干条，塞进上下文。</li>
+</ol>
+
+<p>之前一直只查第一条，所以怎么查都是「隔离正常」。问题全在第二条。</p>
+
+<p>去看网关插件 <code>gateway-respire-memory</code> 的配置和源码，问题一目了然。插件配置是：</p>
+
+<pre class="blog-code-block"><code>// gateway-respire-memory 的选项
+{
+  &quot;project&quot;: &quot;&quot;,     // ← 空字符串
+  &quot;limit&quot;: 3
+}</code></pre>
+
+<p>而源码里是这样用它的：</p>
+
+<pre class="blog-code-block"><code>// respire.hooks.mjs
+const scoped = o.project ? [&#x27;--project&#x27;, o.project] : [];
+//             ↑ project 为空字符串 → falsy → scoped 变成空数组
+//             等于调用时完全不带 --project
+const hits = await recall({ args: scoped, query, limit: o.limit });
+// 结果：全库语义召回，取最像的 3 条，不管当前在哪个项目</code></pre>
+
+<p>还有一处二次过滤本该兜底：</p>
+
+<pre class="blog-code-block"><code>// 本意：召回后只保留属于当前项目的
+const kept = hits.filter(e =&gt; o.project &amp;&amp; e.project !== o.project ? false : true);
+//                       ↑ project 为空时这个条件恒为假
+//                       等于不过滤，全部放行</code></pre>
+
+<p>两处逻辑都依赖 <code>o.project</code> 为非空。配置留空的那一刻，两道过滤同时失效，代码看起来还在正常跑，只是过滤条件恒真。这类 bug 不会报错，也不会留下日志。</p>
+
+<h2>为什么按工作区自动过滤行不通</h2>
+
+<p>最自然的修法是「让网关知道当前会话属于哪个项目」。试过之后发现走不通，原因有三：</p>
+
+<ul>
+<li>网关是个单例进程，它自己的 cwd 是网关启动时的目录（通常是用户主目录），不是任何一个会话的工作区。</li>
+<li>会话的 workspace/cwd 字段在请求里是空的。</li>
+<li>dsh 发给网关的请求只带 <code>x-magpie-session</code>，不带工作区信息。</li>
+</ul>
+
+<p>所以网关根本没有能力判断「这一轮是哪个项目」，只能靠配置。中途试过改 <code>node_modules</code> 里的插件代码加一个按 cwd 推断的函数，但这条路有两个坑：插件升级或重装会用新的压缩包覆盖 <code>node_modules</code>；运行时还有一层 <code>install-cache</code>，即使 <code>node_modules</code> 改了，旧缓存里的代码照样被加载。</p>
+
+<p>最后选了最直接的办法：把 <code>limit</code> 从 3 改成 0。</p>
+
+<pre class="blog-code-block"><code># 通过官方 CLI 改插件选项，不要手改 plugins.json
+magpie plugin options gateway-respire-memory &#x27;{&quot;project&quot;:&quot;&quot;,&quot;limit&quot;:0}&#x27;
+
+# 效果：details.slice(0, 0) = []  →  每轮注入空数组
+# archive / remember / 手动 recall --project 全部保留</code></pre>
+
+<p>关闭自动注入之后，需要记忆时靠显式召回。这看起来是退了一步，但换来的是「记忆什么时候进来、进的是哪个项目的」完全可控。</p>
+
+<h2>第三层：召回永远返回 top-N，不管相关度</h2>
+
+<p>关掉自动注入后，用户又反馈了一个新现象：「主动召回的记忆经常也没用，跟当前任务无关」。</p>
+
+<p>这次不是注入，是召回本身的设计。实测两次：</p>
+
+<pre class="blog-code-block"><code># 情况一：库里有强相关记忆（做 LSPosed 项目）
+$ rsrs recall &quot;hook 注入 规则装载&quot; --project sqwild --titles
+  0.68  规则表驱动的行为总闸
+  0.62  探针与业务分离
+  → 一眼就是对的
+
+# 情况二：库里没有强相关（做 workbuddy 迁移）
+$ rsrs recall &quot;workbuddy 迁移 429&quot; --project global --titles
+  0.39  bili 插件注入改写 API 地址
+  0.36  workbuddy 补丁流程
+  0.35  网关插件配置
+  → 全是「沾了插件这个词」的邻居，没有一条真对口</code></pre>
+
+<p>问题在于 <code>recall</code> 的行为是「永远返回最相近的 N 条」，它不判断绝对分数够不够。<code>0.35</code> 和 <code>0.68</code> 在它眼里都是「top」，都会返回。</p>
+
+<p>这就解释了为什么「记忆经常没用」——库里根本没有相关内容时，它不会说「没有」，而是硬塞几条语义上沾边的旧记录。而如果照着「每任务召回一次」的规则去做，就正好撞上这个坑。</p>
+
+<p>解决办法是加一个<b>绝对分数门槛</b>：低于门槛就返回空，而不是返回最像的那几条。实测门槛设为 0.5 时，强相关任务正常返回，弱相关任务直接返回「无相关记忆」。</p>
+
+<pre class="blog-code-block"><code># 带绝对分数门槛的召回
+rrecall &quot;当前任务关键词&quot; --project 项目名,global --min 0.5
+
+# --min 以下一律不返回
+# 没有够相关的 → 输出「（无 ≥0.5 的相关记忆）」→ 就当没有记忆上下文</code></pre>
+
+<p>核心原则只有一句：<b>宁可没有，也不要拿弱相关的东西凑数。</b> 一条 0.35 的记忆被塞进上下文，不只是没用，还会把推理带偏——就像开头那个内核驱动约束混进 LSPosed 项目一样。</p>
+
+<h2>修复会不会被更新覆盖</h2>
+
+<p>这是最后一个值得记录的问题。这套修复横跨三个地方：全局规则文件、网关插件配置、召回命令脚本。其中有些是「用户内容」，有些是「软件生成的产物」，更新时的命运不同。</p>
+
+<table>
+<thead><tr><th>组件</th><th>更新时会被覆盖吗</th><th>应对</th></tr></thead>
+<tbody>
+<tr><td>生成的 AGENTS.md 规则文件</td><td>会重建，但无所谓</td><td>它是生成物，只要源头在，重建后规则还在</td></tr>
+<tr><td>Library 里的规则源文件</td><td>有风险，但会留备份</td><td>同时写入官方库，可用一条命令恢复</td></tr>
+<tr><td>插件配置 limit</td><td>一般不会</td><td>记录在部署文档里，重装后复查</td></tr>
+<tr><td>召回命令脚本</td><td>可能随 profile 重装丢失</td><td>放到更稳定的目录并保留自愈脚本</td></tr>
+</tbody>
+</table>
+
+<p>判断某个修复会不会被覆盖，要看它是「你拥有的内容」还是「软件管理的产物」。前者通常安全，后者要么会重建，要么会被新版本替换。搞混这两类，修复会在某次更新后悄悄消失。</p>
+
+<h2>可复用的排查顺序</h2>
+
+<ol>
+<li><b>先分清注入路径</b>：是手动召回，还是每轮自动注入？两条路径的过滤条件可能完全不同。</li>
+<li><b>分清源头和生成物</b>：改生成物之前，先找到真正生成它的地方。</li>
+<li><b>检查配置的「空值」语义</b>：空字符串经常被当成「未配置」，导致整条过滤链静默失效。</li>
+<li><b>确认检索有没有绝对门槛</b>：只返回 top-N 的检索，在没有相关内容时也会硬塞。</li>
+<li><b>判断修复的持久性</b>：区分用户内容与软件产物，后者需要额外加固。</li>
+</ol>
+
+<p>这次排查最大的教训不是某个具体 bug，而是：<b>「看起来正常的路径」不代表「只有这一条路径」。</b> 手动召回隔离正常，恰恰掩盖了自动注入没有过滤这件事。如果只验证自己知道的那条路，问题会一直藏在看不见的地方。</p>
+
+        </div>
+        <div class="blog-tags"><span class="blog-tag">调试方法</span><span class="blog-tag">配置管理</span><span class="blog-tag">AI 工程</span></div>
+    </div>
+
+    <!-- Widget -->
+    <div class="widget">
+        <div class="shape-light"></div>
+        <div class="shape-star">
+            <div class="rising-stars rising-stars-visible">
+                <div style="height:1px;width:1px"></div>
+                <div style="height:2px;width:2px"></div>
+                <div style="height:1px;width:1px"></div>
+            </div>
+        </div>
+        <div class="shape-earth"></div>
+    </div>
+</body>
+<script>
+    window.addEventListener("mousemove", function (e) {
+        document.querySelectorAll(".magical").forEach(element => {
+            const rect = element.getBoundingClientRect();
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+            element.style.setProperty("--mouse-x", `${offsetX}px`);
+            element.style.setProperty("--mouse-y", `${offsetY}px`);
+        });
+    });
+</script>
+<script src="./js/main.min.js"></script>
+<script src='./js/anime.js'></script>
+<script src='./js/firework.js'></script>
+</html>
